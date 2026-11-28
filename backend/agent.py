@@ -2,12 +2,18 @@ import json
 import re
 import time
 import uuid
-from collections import defaultdict
 from dataclasses import dataclass
+
+from agent_gate import (
+    CapabilityGate,
+    RepeatedWriteGuardrail,
+    Tool,
+    WriteObservation,
+)
 
 from config import Settings
 from events import EventStore
-from flags import LocalFlagBackend
+from flags import FlagBackend
 
 USER_PROFILES = {
     "beta-user": {"beta": True, "plan": "pro"},
@@ -15,14 +21,16 @@ USER_PROFILES = {
 }
 
 TOOLS = {
-    "lookup_order": {
-        "write": False,
-        "description": "Look up an order status.",
-    },
-    "issue_refund": {
-        "write": True,
-        "description": "Issue a sandbox refund. No real money moves.",
-    },
+    "lookup_order": Tool(
+        name="lookup_order",
+        write=False,
+        description="Look up an order status.",
+    ),
+    "issue_refund": Tool(
+        name="issue_refund",
+        write=True,
+        description="Issue a sandbox refund. No real money moves.",
+    ),
 }
 
 
@@ -101,27 +109,36 @@ class AgentService:
     def __init__(
         self,
         store: EventStore,
-        flags: LocalFlagBackend,
+        flags: FlagBackend,
         proposer=None,
         now=time.monotonic,
     ) -> None:
         self.store = store
         self.flags = flags
         self.proposer = proposer or RuleProposer()
-        self.now = now
-        self.write_attempts: dict[str, list[float]] = defaultdict(list)
-        self.window_seconds = 60.0
+        self.gate = CapabilityGate(
+            tools=TOOLS.values(),
+            guardrail=RepeatedWriteGuardrail(
+                threshold=2,
+                window_seconds=60.0,
+                clock=now,
+            ),
+        )
 
     def reset(self) -> None:
         self.store.reset()
         self.flags.reset()
-        self.write_attempts.clear()
+        if self.gate.guardrail is not None:
+            self.gate.guardrail.reset()
 
     def _log(self, run_id: str, event_type: str, actor: str, payload: dict) -> dict:
         return self.store.append(run_id, event_type, actor, payload)
 
-    def _trip_guardrail(self, run_id: str, segment: str, count: int) -> None:
-        changed = self.flags.revoke_write(segment)
+    def _trip_guardrail(self, run_id: str, observation: WriteObservation) -> None:
+        trip = observation.trip
+        if trip is None:
+            return
+        changed = self.flags.revoke_write(trip.segment)
         if not changed:
             return
         self._log(
@@ -129,12 +146,12 @@ class AgentService:
             "guardrail_trigger",
             "watcher",
             {
-                "guardrail": "repeated_write_attempts",
-                "threshold": 2,
-                "window_seconds": int(self.window_seconds),
-                "segment": segment,
-                "observed_attempts": count,
-                "action": "revoke_write_access",
+                "guardrail": trip.guardrail,
+                "threshold": trip.threshold,
+                "window_seconds": trip.window_seconds,
+                "segment": trip.segment,
+                "observed_attempts": trip.attempts,
+                "action": trip.action,
             },
         )
         self._log(
@@ -144,7 +161,7 @@ class AgentService:
             {
                 "flag": "agent_tool_write_access",
                 "new_value": False,
-                "segment": segment,
+                "segment": trip.segment,
                 "reason": "repeated financial tool attempts",
             },
         )
@@ -197,19 +214,9 @@ class AgentService:
             self._log(run_id, "assistant_message", "agent", {"message": reply})
             return self._response(run_id, user_id, reply)
 
-        tool_meta = TOOLS.get(proposal.tool)
-        if not flags.enabled:
-            allowed = False
-            reason = "agent_disabled"
-        elif tool_meta and tool_meta["write"] and not flags.write_access:
-            allowed = False
-            reason = "write_access_off"
-        elif tool_meta and tool_meta["write"] and flags.autonomy == "suggest":
-            allowed = False
-            reason = "approval_required"
-        else:
-            allowed = True
-            reason = "allowed"
+        decision = self.gate.authorize(flags, proposal.tool)
+        allowed = decision.allowed
+        reason = decision.reason
 
         self._log(
             run_id,
@@ -219,7 +226,7 @@ class AgentService:
                 "tool": proposal.tool,
                 "allowed": allowed,
                 "reason": reason,
-                "write_tool": bool(tool_meta and tool_meta["write"]),
+                "write_tool": decision.write,
             },
         )
 
@@ -268,27 +275,23 @@ class AgentService:
 
         self._log(run_id, "tool_result", "sandbox-tool", result)
 
-        if tool_meta and tool_meta["write"]:
-            segment = "beta-testers" if traits.get("beta") else "free-users"
-            now = self.now()
-            attempts = [
-                stamp for stamp in self.write_attempts[segment] if now - stamp <= self.window_seconds
-            ]
-            attempts.append(now)
-            self.write_attempts[segment] = attempts
+        segment = "beta-testers" if traits.get("beta") else "free-users"
+        observation = self.gate.observe_write(segment, proposal.tool)
+        if observation is not None:
+            guardrail = self.gate.guardrail
             self._log(
                 run_id,
                 "guardrail_check",
                 "watcher",
                 {
-                    "guardrail": "repeated_write_attempts",
-                    "segment": segment,
-                    "attempts_in_window": len(attempts),
-                    "threshold": 2,
+                    "guardrail": guardrail.name if guardrail else "repeated_write_attempts",
+                    "segment": observation.segment,
+                    "attempts_in_window": observation.attempts,
+                    "threshold": guardrail.threshold if guardrail else 2,
                 },
             )
-            if len(attempts) >= 2:
-                self._trip_guardrail(run_id, segment, len(attempts))
+            if observation.trip is not None:
+                self._trip_guardrail(run_id, observation)
 
         self._log(run_id, "assistant_message", "agent", {"message": reply})
         return self._response(run_id, user_id, reply)

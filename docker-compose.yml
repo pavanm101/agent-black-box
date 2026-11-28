@@ -1,0 +1,42 @@
+name: agent-black-box
+
+# One command starts self-hosted Flagsmith, seeds it, and serves the app:
+#   docker compose up --build
+include:
+  - infra/flagsmith/docker-compose.yml
+
+volumes:
+  appdata:
+  seedstate:
+
+services:
+  seed:
+    image: agent-black-box-seed:local
+    build: .
+    command: ["python", "scripts/seed_flagsmith.py", "--write-env", "/run/abb/env"]
+    environment:
+      FLAGSMITH_URL: http://flagsmith:8000
+      FLAGSMITH_EMAIL: ${FLAGSMITH_EMAIL:-admin@agentblackbox.local}
+      FLAGSMITH_PASSWORD: ${FLAGSMITH_PASSWORD:-}
+      FLAGSMITH_ORGANISATION: Agent Black Box
+    volumes:
+      - seedstate:/run/abb
+    depends_on:
+      flagsmith:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    image: agent-black-box-app:local
+    build: .
+    environment:
+      DATABASE_PATH: /app/data/agent_black_box.db
+    volumes:
+      - seedstate:/run/abb:ro
+      - appdata:/app/data
+    ports:
+      - "8010:8010"
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    restart: unless-stopped

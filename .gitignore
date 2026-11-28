@@ -26,6 +26,7 @@ demo/voiceover*.mp3
 demo/voice-test*.wav
 demo/screenplay/.screenplay/
 demo/screenplay/*.storyboard.png
+templates/minimal-agent/blackbox.jsonl
 demo/check-*.png
 demo/video-*.png
 demo/video-contact.jpg

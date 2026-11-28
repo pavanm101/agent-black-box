@@ -1,0 +1,15 @@
+.git
+.env
+*.db
+__pycache__
+.pytest_cache
+node_modules
+frontend-effect/node_modules
+frontend-effect/.pnpm-store
+demo
+brag-output
+brag-output-explainer
+.agents
+skills-lock.json
+*.wav
+*.mp4

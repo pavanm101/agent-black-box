@@ -79,6 +79,14 @@ services:
       <<: *flagsmith-env
     ports:
       - 8009:8000
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - python -c 'import urllib.request; urllib.request.urlopen("http://localhost:8000/api/v1/health/")'
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
     depends_on:
       migrate-db:
         condition: service_completed_successfully

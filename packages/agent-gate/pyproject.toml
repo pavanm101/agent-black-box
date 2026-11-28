@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flagsmith-agent-gate"
+version = "0.1.0"
+description = "Capability gating, guardrails and a flight recorder for AI agents, controlled by Flagsmith."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = [
+  "flagsmith>=3.0,<7",
+  "requests>=2.31,<3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+agent-gate = "agent_gate.cli:main"
+
+[project.urls]
+Repository = "https://github.com/pavanm101/agent-black-box"
+
+[tool.setuptools.packages.find]
+where = ["src"]

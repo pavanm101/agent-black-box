@@ -6,6 +6,16 @@ The point is simple: **the model is not the security boundary.** The flag is.
 
 ![Agent Black Box after the automatic revocation](frontend-effect/docs/effect-ui-scenario.png)
 
+## One command
+
+```powershell
+docker compose up --build
+```
+
+That starts a fresh self-hosted Flagsmith, registers an admin, creates the project, environment, flags and segments, writes the keys to a shared volume, and serves the app at `http://127.0.0.1:8010`. Flagsmith is at `http://127.0.0.1:8009`.
+
+Nothing to seed by hand. If you already have a Flagsmith stack on 8009, stop it first — or use the manual setup below.
+
 ## What happens in the demo
 
 1. `beta-user` asks for a £49 sandbox refund. `agent_tool_write_access` is **on** through the `beta-testers` segment.
@@ -65,7 +75,47 @@ Created in the self-hosted Flagsmith project **Agent Black Box**, environment **
 
 If you delete Flagsmith from this project, the revocation and denial disappear. That is deliberate: the flag is the mechanism.
 
-## Run it
+## Use the gate in your own agent
+
+The reusable part is [`packages/agent-gate`](packages/agent-gate/README.md): an installable library and CLI called `agent-gate`. It is framework-free — give it capabilities and a tool name, get back a decision with a reason.
+
+```bash
+pip install -e packages/agent-gate
+```
+
+```python
+from agent_gate import CapabilityGate, Capabilities, Tool, RepeatedWriteGuardrail
+
+gate = CapabilityGate(
+    tools=[Tool("issue_refund", write=True)],
+    guardrail=RepeatedWriteGuardrail(threshold=2, window_seconds=60),
+)
+
+decision = gate.authorize(Capabilities(
+    enabled=True, write_access=True, autonomy="execute",
+), "issue_refund")
+
+if decision.denied:
+    print(decision.reason)  # write_access_off
+```
+
+Swap `Capabilities(...)` for `FlagsmithFlagReader(...).evaluate(user_id, traits)` and the decision is driven by live flags. On a guardrail trip, `SegmentRevoker(...).revoke()` flips the Flagsmith segment override and verifies the write. A decorator (`gate.protect`) and JSONL recorder are included.
+
+A runnable 40-line version lives in [`templates/minimal-agent`](templates/minimal-agent/README.md). The demo app in `backend/` is the full reference implementation.
+
+### CLI
+
+```bash
+agent-gate status  --user beta-user --trait beta=true
+agent-gate check   --user beta-user --trait beta=true --tool issue_refund
+agent-gate revoke  --segment beta-testers
+agent-gate restore
+agent-gate replay  blackbox.jsonl
+```
+
+`check` exits 1 when denied, so it can be used in scripts and CI. All commands read the same `FLAGSMITH_*` variables as the app.
+
+## Run it manually (advanced)
 
 Prerequisites: Docker Desktop, Python 3.10+, and a browser.
 
@@ -123,9 +173,10 @@ The Effect UI repository's only skill, `port-base-ui-component`, is for contribu
 
 ## Tests
 
-Backend (the test suite uses the offline flag backend, so it runs without Docker):
+Backend and library tests (the suite uses the offline flag backend, so it runs without Docker — 21 tests):
 
 ```powershell
+pip install -r requirements.txt   # also installs the local agent-gate package
 python -m pytest
 ```
 
@@ -137,6 +188,19 @@ node smoke.mjs
 ```
 
 It verifies the real scenario, the incident summary, the revoked write access and the free-user denial, and writes screenshots to `frontend-effect/`.
+
+## Repo layout
+
+```text
+backend/                 FastAPI app, tool gateway, event store
+frontend-effect/         Effect UI frontend
+packages/agent-gate/     installable library + `agent-gate` CLI
+templates/minimal-agent/ 40-line starter using the same gate
+scripts/seed_flagsmith.py  idempotent Flagsmith bootstrap
+infra/flagsmith/         self-hosted Flagsmith compose file
+docker-compose.yml       one-command full stack (Flagsmith + seed + app)
+demo/                    live-app recording and Screenplay scenario
+```
 
 ## Demo video
 
@@ -155,6 +219,7 @@ The video is a live recording of the app, not a slide deck. It shows the clean b
 - Flagsmith Python SDK evaluation and Admin API segment override.
 - Real chat loop, tool gateway, guardrail, event store and replay.
 - Effect UI frontend, FastAPI backend and automated tests.
+- An installable library and CLI, a starter template, and a one-command Docker stack.
 - Sandbox refunds and order lookups.
 
 **Local for the demo:**
@@ -171,5 +236,7 @@ Narration generated with [Reverb-TTS](https://huggingface.co/software-mansion/Re
 
 - Public repository: https://github.com/pavanm101/agent-black-box
 - Demo video: `demo/agent-black-box-demo.mp4`
-- Flagsmith: self-hosted via `infra/flagsmith/docker-compose.yml`
-- Setup: `.env.example`, `scripts/seed_flagsmith.py`, and the steps above.
+- Flagsmith: self-hosted via `docker-compose.yml` (`docker compose up --build`)
+- Reusable library: `packages/agent-gate`
+- Starter: `templates/minimal-agent`
+- Setup: one command above, or `.env.example` and `scripts/seed_flagsmith.py` for the manual path.

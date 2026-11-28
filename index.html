@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Agent Black Box</title>
+    <meta name="description" content="A kill switch and black-box recorder for AI agents, controlled by self-hosted Flagsmith." />
     <style>
       :root { --ink: #162033; --paper: #f5f6fa; --muted: #697386; --accent: #6854e8; --mint: #147d68; }
       * { box-sizing: border-box; }
@@ -11,25 +12,49 @@
       main { width: min(1100px, calc(100% - 40px)); margin: 0 auto; padding: 48px 0 64px; }
       .eyebrow { color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
       h1 { margin: 10px 0 12px; font-size: clamp(2.8rem, 8vw, 6rem); line-height: .92; letter-spacing: -.06em; }
-      .sub { max-width: 760px; color: var(--muted); font-size: 1.2rem; line-height: 1.5; }
+      .sub { max-width: 780px; color: var(--muted); font-size: 1.2rem; line-height: 1.5; }
+      .claim { margin: 14px 0 0; font-size: 1.05rem; font-weight: 700; }
       video { display: block; width: 100%; margin: 28px 0 18px; border-radius: 18px; background: #162033; box-shadow: 0 24px 70px rgba(22,32,51,.16); }
       .links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
       a.button { display: inline-block; padding: 11px 16px; border: 1px solid #dfe4ef; border-radius: 10px; background: #fff; color: var(--ink); font-weight: 700; text-decoration: none; }
       a.button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
       a.button.mint { background: #e4f7f0; border-color: #cbeade; color: var(--mint); }
+      .strip { margin-top: 44px; padding: 26px 28px; border: 1px solid #e2e6f0; border-radius: 16px; background: #fff; }
+      .strip h2 { margin: 0 0 8px; font-size: 1.35rem; letter-spacing: -.02em; }
+      .strip p { margin: 0 0 16px; color: var(--muted); line-height: 1.55; }
+      pre { margin: 0; padding: 14px 16px; border-radius: 10px; background: #162033; color: #d8e2ff; font-size: .9rem; line-height: 1.6; overflow-x: auto; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 18px; }
+      .card { padding: 16px; border: 1px solid #e2e6f0; border-radius: 12px; background: #fff; }
+      .card b { display: block; margin-bottom: 6px; }
+      .card span { color: var(--muted); font-size: .92rem; line-height: 1.5; }
     </style>
   </head>
   <body>
     <main>
-      <div class="eyebrow">Flagsmith runtime control · self-hosted</div>
+      <div class="eyebrow">Agent capability control · self-hosted Flagsmith</div>
       <h1>Agent Black Box</h1>
       <p class="sub">A support agent controlled by Flagsmith flags. The model proposes the tool call; the gateway decides. A guardrail revokes write access and the Black Box replays the chain.</p>
+      <p class="claim">The model proposes. Policy disposes.</p>
       <video controls preload="metadata" poster="demo/agent-black-box-demo.jpg" src="demo/agent-black-box-demo.mp4"></video>
       <div class="links">
         <a class="button primary" href="demo/agent-black-box-demo.mp4">Download the walkthrough</a>
         <a class="button" href="https://github.com/pavanm101/agent-black-box">Repository</a>
-        <a class="button mint" href="https://github.com/pavanm101/agent-black-box#run-it">Run it locally</a>
+        <a class="button mint" href="https://github.com/pavanm101/agent-black-box#one-command">Run it in one command</a>
       </div>
+
+      <section class="strip">
+        <h2>Not just a demo — a tool you can install</h2>
+        <p>The gate, guardrail, Flagsmith adapter and flight recorder are packaged as <code>agent-gate</code>. Wrap any tool call in one line, or use the CLI to inspect and revoke an agent's capabilities from a terminal.</p>
+        <pre>pip install -e packages/agent-gate
+agent-gate check --user beta-user --trait beta=true --tool issue_refund
+agent-gate revoke --segment beta-testers</pre>
+        <div class="grid">
+          <div class="card"><b>Capability gate</b><span>Every tool call gets an allow/deny decision with a reason you can replay.</span></div>
+          <div class="card"><b>Verified revocation</b><span>Flip a Flagsmith segment override through the admin API; read it back to confirm.</span></div>
+          <div class="card"><b>Flight recorder</b><span>JSONL or SQLite event chain from proposal to denial.</span></div>
+          <div class="card"><b>One-command stack</b><span><code>docker compose up --build</code> boots Flagsmith, seeds it and serves the app.</span></div>
+        </div>
+      </section>
     </main>
   </body>
 </html>
