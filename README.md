@@ -173,6 +173,8 @@ Narration was generated with [Reverb-TTS](https://huggingface.co/software-mansio
 
 ## Submission
 
+Detailed submission notes: [`SUBMISSION.md`](SUBMISSION.md)
+
 - Public repository: https://github.com/pavanm101/agent-black-box
 - Track: **03 — Build on Open Source Flagsmith**
 - Demo video: `demo/agent-black-box-demo.mp4`
