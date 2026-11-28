@@ -11,7 +11,7 @@ Agent Black Box is a self-hosted, Flagsmith-controlled runtime for AI agents: th
 ## Links
 
 - Repository: https://github.com/pavanm101/agent-black-box
-- Demo video: https://github.com/pavanm101/agent-black-box/blob/main/demo/agent-black-box-demo.mp4
+- Demo video: https://pavanm101.github.io/agent-black-box/demo/agent-black-box-demo.mp4
 - Live slides: https://pavanm101.github.io/agent-black-box/demo/slides.html
 - Launch teaser: https://github.com/pavanm101/agent-black-box/blob/main/demo/launch-teaser.mp4
 

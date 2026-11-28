@@ -143,6 +143,7 @@ It verifies the real scenario, the incident summary, the revoked write access an
 ## Demo video and slides
 
 - Walkthrough: [`demo/agent-black-box-demo.mp4`](demo/agent-black-box-demo.mp4) (1:33)
+- Live video: https://pavanm101.github.io/agent-black-box/demo/agent-black-box-demo.mp4
 - Poster: [`demo/agent-black-box-demo.jpg`](demo/agent-black-box-demo.jpg)
 - Captions: [`demo/agent-black-box-demo.srt`](demo/agent-black-box-demo.srt)
 - Slides: [`demo/slides.html`](demo/slides.html) — open in a browser; use arrow keys or space
