@@ -145,7 +145,7 @@ It verifies the real scenario, the incident summary, the revoked write access an
 - Poster: [`demo/agent-black-box-demo.jpg`](demo/agent-black-box-demo.jpg)
 - Screenplay scenario: [`demo/screenplay/agent-black-box.json`](demo/screenplay/agent-black-box.json)
 
-The video is a live recording of the app, not a slide deck. It shows the clean beta state, the first refund, the second refund tripping the guardrail, the flag flipping off, the third refund being denied, the 23-event replay, and the free-user denial. The Screenplay scenario is included so the take can be re-rendered.
+The video is a live recording of the app, not a slide deck. It shows the clean beta state, the first refund, the second refund tripping the guardrail, the flag flipping off, the third refund being denied, the 23-event replay, and the free-user denial. Recorded with [agent-screenplay](https://github.com/gmpetrov/agent-screenplay); the scenario is included so the take can be re-rendered.
 
 ## What is real, what is local
 
