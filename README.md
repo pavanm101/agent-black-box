@@ -146,6 +146,7 @@ It verifies the real scenario, the incident summary, the revoked write access an
 - Poster: [`demo/agent-black-box-demo.jpg`](demo/agent-black-box-demo.jpg)
 - Captions: [`demo/agent-black-box-demo.srt`](demo/agent-black-box-demo.srt)
 - Slides: [`demo/slides.html`](demo/slides.html) — open in a browser; use arrow keys or space
+- Live deck: https://pavanm101.github.io/agent-black-box/demo/slides.html
 - 21.5-second launch teaser: [`demo/launch-teaser.mp4`](demo/launch-teaser.mp4)
 
 The walkthrough shows the problem, the architecture, the live app, the Flagsmith dashboard before and after the override change, the denied request, the 23-event replay, and the real/local boundary. Narration is a zero-shot clone of the author's own voice, generated locally with Reverb-TTS from a consented reference recording.
