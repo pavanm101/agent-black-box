@@ -20,10 +20,12 @@ skills-lock.json
 demo/raw/
 demo/segments/
 demo/*.webm
-demo/voice-reference.wav
+demo/voice-reference*.wav
 demo/voiceover*.wav
 demo/voiceover*.mp3
-demo/voice-test.wav
+demo/voice-test*.wav
+demo/screenplay/.screenplay/
+demo/screenplay/*.storyboard.png
 demo/check-*.png
 demo/video-*.png
 demo/video-contact.jpg

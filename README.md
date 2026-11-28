@@ -1,7 +1,5 @@
 # Agent Black Box
 
-**Toggle Wars 2026 · Track 03 — Build on Open Source Flagsmith**
-
 Agent Black Box is a self-hosted Flagsmith-controlled runtime for an AI support agent. The model proposes tool calls; Flagsmith flags decide whether the tool gateway may execute them; a guardrail revokes write access when the agent misbehaves; and a flight recorder replays every flag check, decision, tool call and denial.
 
 The point is simple: **the model is not the security boundary.** The flag is.
@@ -140,17 +138,14 @@ node smoke.mjs
 
 It verifies the real scenario, the incident summary, the revoked write access and the free-user denial, and writes screenshots to `frontend-effect/`.
 
-## Demo video and slides
+## Demo video
 
-- Walkthrough: [`demo/agent-black-box-demo.mp4`](demo/agent-black-box-demo.mp4) (1:33)
+- Live app walkthrough: [`demo/agent-black-box-demo.mp4`](demo/agent-black-box-demo.mp4) (2:14)
 - Live video: https://pavanm101.github.io/agent-black-box/demo/agent-black-box-demo.mp4
 - Poster: [`demo/agent-black-box-demo.jpg`](demo/agent-black-box-demo.jpg)
-- Captions: [`demo/agent-black-box-demo.srt`](demo/agent-black-box-demo.srt)
-- Slides: [`demo/slides.html`](demo/slides.html) — open in a browser; use arrow keys or space
-- Live deck: https://pavanm101.github.io/agent-black-box/demo/slides.html
-- 21.5-second launch teaser: [`demo/launch-teaser.mp4`](demo/launch-teaser.mp4)
+- Screenplay scenario: [`demo/screenplay/agent-black-box.json`](demo/screenplay/agent-black-box.json)
 
-The walkthrough shows the problem, the architecture, the live app, the Flagsmith dashboard before and after the override change, the denied request, the 23-event replay, and the real/local boundary. Narration is a zero-shot clone of the author's own voice, generated locally with Reverb-TTS from a consented reference recording.
+The video is a live recording of the app, not a slide deck. It shows the clean beta state, the first refund, the second refund tripping the guardrail, the flag flipping off, the third refund being denied, the 23-event replay, and the free-user denial. The Screenplay scenario is included so the take can be re-rendered.
 
 ## What is real, what is local
 
@@ -168,16 +163,13 @@ The walkthrough shows the problem, the architecture, the live app, the Flagsmith
 - The default proposer is deterministic. `USE_MODEL_PROPOSER=true` switches to the optional local model endpoint.
 - The demo runs a single app instance and a single self-hosted Flagsmith stack.
 
-## Voice model
+## Credits
 
-Narration was generated with [Reverb-TTS](https://huggingface.co/software-mansion/Reverb-TTS) by Software Mansion AI Labs, using the author's own reference recording with consent. The model weights are CC BY-NC 4.0; this project uses them for a non-commercial hackathon demo.
+Narration generated with [Reverb-TTS](https://huggingface.co/software-mansion/Reverb-TTS) by Software Mansion AI Labs (CC BY-NC 4.0).
 
 ## Submission
 
-Detailed submission notes: [`SUBMISSION.md`](SUBMISSION.md)
-
 - Public repository: https://github.com/pavanm101/agent-black-box
-- Track: **03 — Build on Open Source Flagsmith**
 - Demo video: `demo/agent-black-box-demo.mp4`
 - Flagsmith: self-hosted via `infra/flagsmith/docker-compose.yml`
 - Setup: `.env.example`, `scripts/seed_flagsmith.py`, and the steps above.

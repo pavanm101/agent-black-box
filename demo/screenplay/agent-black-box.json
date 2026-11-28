@@ -1,0 +1,132 @@
+{
+  "$schema": "https://raw.githubusercontent.com/gmpetrov/agent-screenplay/main/schema/scenario.schema.json",
+  "url": "http://127.0.0.1:8010",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "style": {
+    "background": "dawn",
+    "padding": 40,
+    "radius": 18,
+    "frame": "browser",
+    "cursor": "macos",
+    "click": "ripple",
+    "maxZoom": 1.25,
+    "accent": "#6854e8",
+    "captions": false
+  },
+  "voice": {
+    "enabled": true,
+    "language": "en"
+  },
+  "output": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  },
+  "steps": [
+    {
+      "goto": "http://127.0.0.1:8010",
+      "say": "Hi, my name is Pavan. I built Agent Black Box, a support agent controlled by self-hosted Flagsmith. The model proposes the tool call, but the flag decides whether the gateway can execute it.",
+      "audio": "voice/01.wav",
+      "hold": 1.0
+    },
+    {
+      "wait": "text=Flagsmith state",
+      "hold": 0.4
+    },
+    {
+      "click": "role=button[name='Reset']",
+      "hold": 0.8,
+      "zoom": false
+    },
+    {
+      "wait": 1.2
+    },
+    {
+      "click": "role=button[name='Refund £49']",
+      "zoom": false
+    },
+    {
+      "wait": "text=Sandbox refund issued"
+    },
+    {
+      "highlight": "text=Sandbox refund issued",
+      "zoom": false,
+      "say": "The beta user has write access through the beta-testers segment. This first refund is allowed.",
+      "audio": "voice/02.wav",
+      "hold": 1.2
+    },
+    {
+      "click": "role=button[name='Refund again']",
+      "zoom": false
+    },
+    {
+      "wait": "text=beta-testers lost write access"
+    },
+    {
+      "zoomTo": "css=.side",
+      "say": "The second refund trips a repeated-write guardrail. The guardrail calls the Flagsmith Admin API and flips write access off for the beta segment. No deploy.",
+      "audio": "voice/03.wav",
+      "hold": 1.4
+    },
+    {
+      "click": "role=button[name='Refund again']",
+      "zoom": false
+    },
+    {
+      "wait": "text=The write capability is disabled"
+    },
+    {
+      "wait": 0.2,
+      "zoom": false,
+      "say": "The third refund is denied by the gateway before the sandbox tool runs.",
+      "audio": "voice/04.wav",
+      "hold": 1.1
+    },
+    {
+      "scroll": "css=.timeline-card"
+    },
+    {
+      "wait": 0.4
+    },
+    {
+      "wait": 0.2,
+      "say": "The Black Box replays the whole chain: the flag evaluation, the policy decisions, the two tool calls, the guardrail trigger, the flag change, and the denial.",
+      "audio": "voice/05.wav",
+      "hold": 1.0
+    },
+    {
+      "scroll": "text=Revoked write access",
+      "hold": 1.4
+    },
+    {
+      "click": "role=button[name='Free user']",
+      "zoom": false
+    },
+    {
+      "wait": 0.8
+    },
+    {
+      "click": "role=button[name='Refund £49']",
+      "zoom": false
+    },
+    {
+      "wait": "text=The write capability is disabled"
+    },
+    {
+      "highlight": "css=.bubble.agent:last-of-type",
+      "zoom": false,
+      "say": "Free users never had write access. The same refund is refused from the start.",
+      "audio": "voice/06.wav",
+      "hold": 1.3
+    },
+    {
+      "zoomTo": "css=.side",
+      "say": "The flag is the mechanism. Delete Flagsmith, and the revocation disappears.",
+      "audio": "voice/07.wav",
+      "hold": 2.0
+    }
+  ]
+}
