@@ -79,6 +79,38 @@ revoker.restore()     # segment override -> on
 `revoke()` reads the feature back after the PATCH and returns `True` only when
 the override actually changed.
 
+## Framework adapters
+
+The gate sits where the framework executes a tool. Each adapter is an optional
+extra — import only the one you use.
+
+| Framework | Hook | Install extra |
+|---|---|---|
+| OpenAI Agents SDK | `tool_input_guardrail` on `function_tool` | `[openai]` |
+| LangChain / LangGraph | `wrap_tool_call` middleware | `[langchain]` |
+| Any Python function | `gate.protect(name, capabilities)` | core |
+| Raw tool loop | `gate.authorize(caps, name)` | core |
+
+```python
+from agents import function_tool
+from agent_gate.integrations.openai_agents import capability_guardrail
+
+@function_tool(tool_input_guardrails=[capability_guardrail(gate, reader.evaluate)])
+def issue_refund(amount: float) -> str: ...
+```
+
+Pass a callable as `capabilities` so flags are re-read on every tool call.
+
+## How fast is revocation?
+
+`FlagsmithFlagReader` uses remote evaluation: each `evaluate()` reads the
+current flags for that identity, so a verified segment-override change is
+visible on the next call. If you switch the SDK to **local evaluation**, it
+polls the environment (commonly every 60s) and a change can take that long to
+propagate. Flagsmith's real-time SSE updates are an Enterprise feature, so the
+self-hosted path should either keep remote evaluation for high-risk tools or
+budget for the poll interval.
+
 ## Recording
 
 `MemoryRecorder` keeps events in a list. `JsonlRecorder` appends one JSON

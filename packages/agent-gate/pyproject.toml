@@ -16,6 +16,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+openai = ["openai-agents>=0.1"]
+langchain = ["langchain>=1.0"]
 
 [project.scripts]
 agent-gate = "agent_gate.cli:main"

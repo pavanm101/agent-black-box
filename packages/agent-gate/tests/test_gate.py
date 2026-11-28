@@ -12,6 +12,7 @@ from agent_gate import (
     Tool,
     future_api_base,
 )
+from agent_gate.integrations.base import authorize_tool, resolve_capabilities
 
 
 def gate(**guardrail) -> CapabilityGate:
@@ -159,3 +160,17 @@ def test_protect_reads_capabilities_at_call_time():
         refund()
     state["caps"] = caps(write=True)
     assert refund() == "sent"
+
+
+def test_adapter_reads_capabilities_at_call_time():
+    gate_ = gate()
+    assert authorize_tool(gate_, lambda: caps(write=True), "issue_refund").allowed
+    assert (
+        authorize_tool(gate_, lambda: caps(write=False), "issue_refund").reason
+        == "write_access_off"
+    )
+
+
+def test_resolve_capabilities_accepts_a_value():
+    value = caps()
+    assert resolve_capabilities(value) is value
