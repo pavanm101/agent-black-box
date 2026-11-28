@@ -1,5 +1,0 @@
-flagsmith<7,>=3.0
-requests<3,>=2.31
-
-[dev]
-pytest>=8

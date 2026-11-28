@@ -31,3 +31,6 @@ demo/check-*.png
 demo/video-*.png
 demo/video-contact.jpg
 demo/flagsmith-*.png
+
+*.egg-info/
+

@@ -1,2 +1,0 @@
-[console_scripts]
-agent-gate = agent_gate.cli:main
