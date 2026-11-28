@@ -1,0 +1,75 @@
+1
+00:00:00,000 --> 00:00:04,720
+AI agents are getting real permissions. They can issue refunds, change records, and call internal tools.
+
+2
+00:00:04,720 --> 00:00:08,720
+But the model is not a security boundary.
+
+3
+00:00:08,720 --> 00:00:13,360
+Agent Black Box is a support agent controlled by self-hosted Flagsmith.
+
+4
+00:00:13,360 --> 00:00:18,240
+The model proposes a tool call. The tool gateway reads three flags for the user's segment.
+
+5
+00:00:18,240 --> 00:00:24,000
+Agent enabled, write access, and autonomy. If the flags allow it, a sandbox tool runs.
+
+6
+00:00:24,000 --> 00:00:27,520
+If they do not, the gateway refuses before the tool is called.
+
+7
+00:00:27,600 --> 00:00:32,480
+Every step is recorded. Here is the demo. The beta user has write access through the beta-testers segment.
+
+8
+00:00:32,480 --> 00:00:38,800
+The first refund is allowed. The second refund trips a repeated-write guardrail.
+
+9
+00:00:38,800 --> 00:00:43,920
+The guardrail calls the Flagsmith Admin API and flips agent_tool_write_access off for the beta segment.
+
+10
+00:00:43,920 --> 00:00:50,080
+No deploy. The third refund is denied by the gateway before the sandbox tool runs.
+
+11
+00:00:50,080 --> 00:00:54,320
+In the Flagsmith dashboard, you can see the same segment override change.
+
+12
+00:00:54,320 --> 00:00:59,680
+This is the actual flag the agent read, not a mock. The Black Box replays the whole chain:
+
+13
+00:00:59,680 --> 00:01:04,720
+the flag evaluation, the policy decisions, the two tool calls, the guardrail trigger,
+
+14
+00:01:04,720 --> 00:01:09,280
+the flag change, and the denial. Free users never had write access.
+
+15
+00:01:09,280 --> 00:01:14,080
+The same refund is refused from the start. The result is a working control plane:
+
+16
+00:01:14,080 --> 00:01:20,320
+a Python SDK, an Admin API adapter, a FastAPI tool gateway, a SQLite flight recorder,
+
+17
+00:01:20,320 --> 00:01:26,560
+an Effect UI frontend, and automated tests. This is Track 03: Build on Open Source Flagsmith.
+
+18
+00:01:26,560 --> 00:01:30,800
+The flag is the mechanism. Delete Flagsmith and the revocation disappears.
+
+19
+00:01:30,800 --> 00:01:33,520
+The model proposes. Policy disposes.

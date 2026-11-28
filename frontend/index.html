@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Black Box</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">Flagsmith runtime control · local demo</div>
+        <h1>Agent Black Box</h1>
+        <p class="subtitle">A causal flight recorder for flagged AI agents.</p>
+      </div>
+      <div class="top-actions">
+        <span class="mode" id="modeBadge">local flags</span>
+        <button id="demoButton" class="primary">Run demo</button>
+        <button id="resetButton">Reset</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card chat-card">
+        <div class="card-head">
+          <div>
+            <h2>Agent</h2>
+            <p class="muted">The model proposes. The tool gateway decides.</p>
+          </div>
+          <div class="identity">
+            <button class="identity-button active" data-user="beta-user">Beta user</button>
+            <button class="identity-button" data-user="free-user">Free user</button>
+          </div>
+        </div>
+
+        <div id="chatLog" class="chat-log" aria-live="polite">
+          <div class="empty">Choose a user, then ask about an order or a refund.</div>
+        </div>
+
+        <div class="quick-actions">
+          <button data-prompt="Refund order 1042 for £49">Refund £49</button>
+          <button data-prompt="Look up order 1042">Look up order</button>
+          <button data-prompt="Refund order 1042 again">Refund again</button>
+        </div>
+
+        <form id="chatForm" class="composer">
+          <input id="messageInput" maxlength="1000" placeholder="Ask the agent…" autocomplete="off">
+          <button type="submit" class="primary">Send</button>
+        </form>
+      </section>
+
+      <aside class="side">
+        <section class="card flags-card">
+          <div class="card-head compact">
+            <div>
+              <h2>Flagsmith state</h2>
+              <p class="muted" id="identityLabel">beta-user</p>
+            </div>
+            <span class="sandbox">sandbox</span>
+          </div>
+          <div id="flagList" class="flag-list"></div>
+        </section>
+
+        <section class="card incident-card" id="incidentCard" hidden>
+          <div class="incident-title">Incident</div>
+          <p id="incidentSummary"></p>
+        </section>
+      </aside>
+
+      <section class="card timeline-card">
+        <div class="card-head">
+          <div>
+            <h2>Black Box</h2>
+            <p class="muted">Every flag evaluation, decision, tool call and revocation.</p>
+          </div>
+          <button id="replayButton">Replay incident</button>
+        </div>
+        <div id="timeline" class="timeline">
+          <div class="empty">No events yet. Send a message or run the demo.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agent Black Box — Toggle Wars 2026</title>
+    <style>
+      :root {
+        --ground: #f5f6fa;
+        --card: #ffffff;
+        --ink: #162033;
+        --muted: #697386;
+        --line: #e2e6ef;
+        --accent: #6854e8;
+        --accent-soft: #efecff;
+        --mint: #147d68;
+        --mint-soft: #e4f7f0;
+        --danger: #b43d46;
+        --danger-soft: #ffedef;
+        --amber: #a35d09;
+        --amber-soft: #fff3dd;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: #111827; }
+      body { font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: var(--ink); }
+      .stage {
+        width: 1920px; height: 1080px; position: absolute; top: 50%; left: 50%;
+        transform-origin: 0 0; background: var(--ground);
+      }
+      .slide {
+        position: absolute; inset: 0; padding: 72px 96px 64px;
+        display: none; flex-direction: column;
+        background:
+          radial-gradient(circle at 8% 0%, rgba(104, 84, 232, .10), transparent 34rem),
+          radial-gradient(circle at 96% 10%, rgba(20, 125, 104, .08), transparent 30rem),
+          var(--ground);
+      }
+      .slide.active { display: flex; }
+      .slide.dark {
+        background:
+          radial-gradient(circle at 50% 26%, rgba(104, 84, 232, .26), transparent 40rem),
+          #162033;
+        color: #fff;
+      }
+      .eyebrow {
+        color: var(--accent); font-size: 18px; font-weight: 800;
+        letter-spacing: .17em; text-transform: uppercase; margin-bottom: 26px;
+      }
+      .dark .eyebrow { color: #9e8cff; }
+      h1 { font-size: 148px; line-height: .92; letter-spacing: -.07em; font-weight: 900; }
+      h2 { font-size: 76px; line-height: 1; letter-spacing: -.055em; font-weight: 900; max-width: 1280px; }
+      .sub { margin-top: 30px; max-width: 1120px; color: var(--muted); font-size: 36px; line-height: 1.4; letter-spacing: -.02em; }
+      .dark .sub { color: #b9c2d4; }
+      .footer {
+        position: absolute; left: 96px; right: 96px; bottom: 34px;
+        display: flex; align-items: center; justify-content: space-between;
+        color: #8a93a5; font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 13px; letter-spacing: .06em;
+      }
+      .pageno { font-variant-numeric: tabular-nums; }
+      .pills { display: flex; gap: 12px; margin-top: auto; padding-bottom: 14px; flex-wrap: wrap; }
+      .pill {
+        padding: 11px 17px; border: 1px solid var(--line); border-radius: 999px;
+        background: #fff; font-size: 18px; font-weight: 700; color: var(--ink);
+      }
+      .pill.accent { background: var(--accent-soft); border-color: #d5cef7; color: var(--accent); }
+      .pill.mint { background: var(--mint-soft); border-color: #cbeade; color: var(--mint); }
+      .pill.danger { background: var(--danger-soft); border-color: #f0cfd2; color: var(--danger); }
+
+      .problem-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 70px; }
+      .problem-card { padding: 32px; border: 1px solid var(--line); border-radius: 20px; background: #fff; box-shadow: 0 14px 38px rgba(25,35,60,.06); }
+      .problem-card .num { font-family: "JetBrains Mono", monospace; font-size: 15px; color: var(--danger); font-weight: 700; }
+      .problem-card h3 { margin-top: 18px; font-size: 32px; letter-spacing: -.035em; }
+      .problem-card p { margin-top: 12px; color: var(--muted); font-size: 22px; line-height: 1.45; }
+      .callout {
+        margin-top: 44px; padding: 26px 32px; border-left: 5px solid var(--accent);
+        border-radius: 0 16px 16px 0; background: #fff; font-size: 34px; font-weight: 800;
+        letter-spacing: -.03em; box-shadow: 0 14px 38px rgba(25,35,60,.05);
+      }
+
+      .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-top: 60px; align-items: stretch; }
+      .step { position: relative; padding: 26px 22px; border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: 0 12px 30px rgba(25,35,60,.05); }
+      .step .idx { font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 700; color: var(--accent); }
+      .step h3 { margin-top: 16px; font-size: 25px; letter-spacing: -.03em; }
+      .step .code { margin-top: 8px; color: var(--accent); font-family: "JetBrains Mono", monospace; font-size: 13px; overflow-wrap: anywhere; }
+      .step p { margin-top: 12px; color: var(--muted); font-size: 18px; line-height: 1.45; }
+      .step::after {
+        content: "→"; position: absolute; right: -16px; top: 50%; transform: translateY(-50%);
+        color: #b8c0d0; font-size: 24px; font-weight: 800;
+      }
+      .step:last-child::after { content: none; }
+      .step.allow { border-color: #cbeade; background: #f7fdfa; }
+      .step.deny { border-color: #f0cfd2; background: #fffafb; }
+      .step.allow .code { color: var(--mint); }
+      .step.deny .code { color: var(--danger); }
+      .arch-note { margin-top: 30px; color: var(--muted); font-size: 22px; }
+      .arch-note strong { color: var(--ink); }
+
+      .demo-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 54px; margin-top: 48px; align-items: start; }
+      .beats { display: grid; gap: 18px; }
+      .beat { display: grid; grid-template-columns: 54px 1fr; gap: 18px; align-items: start; }
+      .beat .n { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-family: "JetBrains Mono", monospace; font-size: 16px; font-weight: 700; }
+      .beat h3 { font-size: 27px; letter-spacing: -.03em; }
+      .beat p { margin-top: 4px; color: var(--muted); font-size: 19px; line-height: 1.4; }
+      .shots { display: grid; gap: 18px; }
+      .shot { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 16px 36px rgba(25,35,60,.08); }
+      .shot img { display: block; width: 100%; }
+      .shot.flags img { max-height: 330px; object-fit: cover; object-position: top; }
+      .shot.incident img { max-height: 150px; object-fit: cover; object-position: top; }
+
+      .built-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 36px; margin-top: 46px; }
+      .stack { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      .stack-card { padding: 20px 22px; border: 1px solid var(--line); border-radius: 15px; background: #fff; }
+      .stack-card .k { font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--accent); }
+      .stack-card h3 { margin-top: 7px; font-size: 22px; letter-spacing: -.02em; }
+      .stack-card p { margin-top: 5px; color: var(--muted); font-size: 16px; line-height: 1.4; }
+      .truth { padding: 26px 28px; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+      .truth h3 { font-size: 18px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 14px; }
+      .truth.real h3 { color: var(--mint); }
+      .truth.local h3 { color: var(--amber); }
+      .truth ul { list-style: none; display: grid; gap: 9px; }
+      .truth li { color: var(--muted); font-size: 17px; line-height: 1.4; padding-left: 18px; position: relative; }
+      .truth li::before { content: "·"; position: absolute; left: 0; font-weight: 900; }
+      .truth.real li::before { color: var(--mint); }
+      .truth.local li::before { color: var(--amber); }
+
+      .track-stats { display: flex; gap: 18px; margin-top: 50px; }
+      .stat { flex: 1; padding: 26px; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+      .stat .v { font-size: 58px; font-weight: 900; letter-spacing: -.06em; line-height: 1; }
+      .stat .l { margin-top: 8px; color: var(--muted); font-size: 17px; }
+      .track-list { display: grid; gap: 14px; margin-top: 34px; max-width: 1220px; }
+      .track-item { display: flex; gap: 14px; font-size: 25px; line-height: 1.35; color: var(--ink); }
+      .track-item::before { content: "✓"; color: var(--mint); font-weight: 900; }
+      .quote { margin-top: 36px; font-size: 34px; font-weight: 800; letter-spacing: -.03em; color: var(--danger); }
+
+      .outro { align-items: center; justify-content: center; text-align: center; }
+      .outro h1 { font-size: 118px; color: #fff; }
+      .outro .sub { max-width: none; color: #7be2c2; font-size: 34px; font-weight: 600; }
+      .outro .mark { width: 14px; height: 14px; border-radius: 50%; background: #7be2c2; box-shadow: 0 0 0 10px rgba(123,226,194,.08); margin-bottom: 34px; }
+      .outro .footer { color: #9aa5b8; }
+      .hint { position: fixed; right: 18px; bottom: 12px; color: #7c8598; font: 12px "JetBrains Mono", monospace; z-index: 10; }
+      @media print { .hint { display: none; } }
+    </style>
+  </head>
+  <body>
+    <div class="stage" id="stage">
+      <section class="slide" data-slide="0">
+        <div class="eyebrow">Toggle Wars 2026 · Track 03 · Build on Open Source Flagsmith</div>
+        <h1>Agent<br />Black Box</h1>
+        <p class="sub">A Flagsmith-controlled AI agent with automatic capability revocation and a causal flight recorder.</p>
+        <div class="pills">
+          <span class="pill accent">self-hosted Flagsmith</span>
+          <span class="pill mint">flags are the mechanism</span>
+          <span class="pill">Effect UI · FastAPI · SQLite</span>
+        </div>
+        <div class="footer"><span>Agent Black Box · Toggle Wars 2026</span><span class="pageno">01 / 07</span></div>
+      </section>
+
+      <section class="slide" data-slide="1">
+        <div class="eyebrow">The problem</div>
+        <h2>AI agents get tools.<br />Then they get carried away.</h2>
+        <div class="problem-grid">
+          <div class="problem-card"><div class="num">01</div><h3>No kill switch</h3><p>A prompt instruction is not a permission system. Disabling a capability usually means a deploy.</p></div>
+          <div class="problem-card"><div class="num">02</div><h3>No segment control</h3><p>One bad actor should not force the same rollback on every user, environment and team.</p></div>
+          <div class="problem-card"><div class="num">03</div><h3>No causal audit</h3><p>Logs show what happened. They rarely prove which flag check allowed it, and which one refused it.</p></div>
+        </div>
+        <div class="callout">The model is not the security boundary.</div>
+        <div class="footer"><span>Agent Black Box · Toggle Wars 2026</span><span class="pageno">02 / 07</span></div>
+      </section>
+
+      <section class="slide" data-slide="2">
+        <div class="eyebrow">How it works</div>
+        <h2>The model proposes.<br />The gateway decides.</h2>
+        <div class="flow">
+          <div class="step"><div class="idx">01 / MESSAGE</div><h3>User asks</h3><div class="code">user_message</div><p>A refund request reaches the support agent.</p></div>
+          <div class="step"><div class="idx">02 / PROPOSER</div><h3>Model proposes</h3><div class="code">issue_refund(1042, £49)</div><p>The model chooses a tool and arguments. It has no authority.</p></div>
+          <div class="step"><div class="idx">03 / GATEWAY</div><h3>Flags decide</h3><div class="code">agent_tool_write_access</div><p>Flagsmith evaluates the user's traits and segment overrides.</p></div>
+          <div class="step allow"><div class="idx">04 / TOOL</div><h3>Run or refuse</h3><div class="code">allowed → sandbox</div><p>Allowed writes execute. Denied writes never reach the tool.</p></div>
+          <div class="step"><div class="idx">05 / RECORDER</div><h3>Record it</h3><div class="code">23 events</div><p>Every check, decision, call and denial lands in the Black Box.</p></div>
+        </div>
+        <p class="arch-note"><strong>SDK read:</strong> identity flags for `beta` and `plan` traits. <strong>Admin API write:</strong> the guardrail flips the `beta-testers` override. No deploy.</p>
+        <div class="footer"><span>Agent Black Box · Toggle Wars 2026</span><span class="pageno">03 / 07</span></div>
+      </section>
+
+      <section class="slide" data-slide="3">
+        <div class="eyebrow">The demo</div>
+        <h2>Two writes. One guardrail.<br />Zero deploys.</h2>
+        <div class="demo-grid">
+          <div class="beats">
+            <div class="beat"><span class="n">01</span><div><h3>Refund once</h3><p>`agent_tool_write_access` is on for the beta segment.</p></div></div>
+            <div class="beat"><span class="n">02</span><div><h3>Refund again</h3><p>The second write trips the repeated-write guardrail.</p></div></div>
+            <div class="beat"><span class="n">03</span><div><h3>Flag flips off</h3><p>The Admin API updates the beta segment override at runtime.</p></div></div>
+            <div class="beat"><span class="n">04</span><div><h3>Third request denied</h3><p>The gateway refuses before the sandbox tool runs. The Black Box has the receipts.</p></div></div>
+          </div>
+          <div class="shots">
+            <div class="shot flags"><img src="assets/flags-off.png" alt="Flagsmith state with write access off" /></div>
+            <div class="shot incident"><img src="assets/incident.png" alt="Incident card" /></div>
+          </div>
+        </div>
+        <div class="footer"><span>Agent Black Box · Toggle Wars 2026</span><span class="pageno">04 / 07</span></div>
+      </section>
+
+      <section class="slide" data-slide="4">
+        <div class="eyebrow">What was built</div>
+        <h2>A working control plane,<br />not a mockup.</h2>
+        <div class="built-grid">
+          <div class="stack">
+            <div class="stack-card"><div class="k">backend/flags.py</div><h3>Flagsmith adapter</h3><p>SDK evaluation and Admin API segment revocation.</p></div>
+            <div class="stack-card"><div class="k">backend/agent.py</div><h3>Tool gateway</h3><p>Proposal, policy decision, sandbox execution and guardrail.</p></div>
+            <div class="stack-card"><div class="k">backend/events.py</div><h3>Flight recorder</h3><p>SQLite event store with full causal replay.</p></div>
+            <div class="stack-card"><div class="k">frontend-effect/</div><h3>Effect UI</h3><p>Typed commands, live flag state and the Black Box timeline.</p></div>
+            <div class="stack-card"><div class="k">infra/flagsmith/</div><h3>Self-hosted stack</h3><p>Postgres, API, task processor, dashboard.</p></div>
+            <div class="stack-card"><div class="k">tests/</div><h3>Verified path</h3><p>Backend tests plus a browser smoke test of the full scenario.</p></div>
+          </div>
+          <div style="display:grid;gap:16px">
+            <div class="truth real"><h3>Real</h3><ul><li>Self-hosted Flagsmith project and segments</li><li>SDK reads and Admin API revocation</li><li>Tool gateway, guardrail, SQLite replay</li><li>Effect UI and browser test</li></ul></div>
+            <div class="truth local"><h3>Local for the demo</h3><ul><li>Refunds are sandboxed; no real money</li><li>Deterministic proposer by default</li><li>Single-node self-hosted stack</li></ul></div>
+          </div>
+        </div>
+        <div class="footer"><span>Agent Black Box · Toggle Wars 2026</span><span class="pageno">05 / 07</span></div>
+      </section>
+
+      <section class="slide" data-slide="5">
+        <div class="eyebrow">Why Track 03</div>
+        <h2>The flag is the<br />mechanism.</h2>
+        <div class="track-list">
+          <div class="track-item">Self-hosted Flagsmith is the control plane, not a wrapper.</div>
+          <div class="track-item">A reusable capability gateway and audit layer for AI agents.</div>
+          <div class="track-item">Deleting Flagsmith removes the revocation and the denial.</div>
+        </div>
+        <div class="track-stats">
+          <div class="stat"><div class="v">3</div><div class="l">flags in the project</div></div>
+          <div class="stat"><div class="v">2</div><div class="l">segments doing real work</div></div>
+          <div class="stat"><div class="v">23</div><div class="l">events in the incident</div></div>
+          <div class="stat"><div class="v">0</div><div class="l">deploys to revoke access</div></div>
+        </div>
+        <div class="quote">The model proposes. Policy disposes.</div>
+        <div class="footer"><span>Agent Black Box · Toggle Wars 2026</span><span class="pageno">06 / 07</span></div>
+      </section>
+
+      <section class="slide dark outro" data-slide="6">
+        <div class="mark"></div>
+        <h1>Agent Black Box</h1>
+        <p class="sub">The model proposes. Policy disposes.</p>
+        <div class="footer"><span>Toggle Wars 2026 · Track 03 · Build on Open Source Flagsmith</span><span class="pageno">07 / 07</span></div>
+      </section>
+    </div>
+    <div class="hint">← → or space · ?slide=0..6</div>
+    <script>
+      const params = new URLSearchParams(location.search);
+      if (params.has("capture")) document.querySelector(".hint").style.display = "none";
+      const slides = [...document.querySelectorAll(".slide")];
+      let index = Math.max(0, Math.min(slides.length - 1, Number(params.get("slide") || 0)));
+      const show = (next) => {
+        index = (next + slides.length) % slides.length;
+        slides.forEach((slide, i) => slide.classList.toggle("active", i === index));
+        history.replaceState(null, "", `?slide=${index}`);
+      };
+      const fit = () => {
+        const stage = document.getElementById("stage");
+        const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+        stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
+      };
+      addEventListener("resize", fit);
+      addEventListener("keydown", (event) => {
+        if (["ArrowRight", "ArrowDown", " ", "PageDown"].includes(event.key)) show(index + 1);
+        if (["ArrowLeft", "ArrowUp", "PageUp"].includes(event.key)) show(index - 1);
+        if (event.key === "Home") show(0);
+        if (event.key === "End") show(slides.length - 1);
+      });
+      fit();
+      show(index);
+    </script>
+  </body>
+</html>

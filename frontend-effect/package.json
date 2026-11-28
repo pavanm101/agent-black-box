@@ -1,0 +1,20 @@
+{
+  "name": "agent-black-box-effect-ui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "smoke": "node smoke.mjs"
+  },
+  "dependencies": {
+    "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@dec1ca9",
+    "effect": "^4.1.6"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.1",
+    "typescript": "^5.9.0",
+    "vite": "^8.3.6"
+  }
+}
