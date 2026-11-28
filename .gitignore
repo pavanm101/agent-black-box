@@ -36,3 +36,6 @@ demo/flagsmith-*.png
 
 
 demo/screenplay/agent-black-box.mp4
+
+demo/screenplay/voice/*-clone.wav
+demo/screenplay/voice/*-real.wav

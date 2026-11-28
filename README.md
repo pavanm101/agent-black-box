@@ -204,7 +204,7 @@ demo/                    live-app recording and Screenplay scenario
 
 ## Demo video
 
-- Live app walkthrough: [`demo/agent-black-box-demo.mp4`](demo/agent-black-box-demo.mp4) (1:55)
+- Live app walkthrough: [`demo/agent-black-box-demo.mp4`](demo/agent-black-box-demo.mp4) (1:00)
 - Live video: https://pavanm101.github.io/agent-black-box/demo/agent-black-box-demo.mp4
 - Poster: [`demo/agent-black-box-demo.jpg`](demo/agent-black-box-demo.jpg)
 - Screenplay scenario: [`demo/screenplay/agent-black-box.json`](demo/screenplay/agent-black-box.json)

@@ -28,21 +28,21 @@
   "steps": [
     {
       "goto": "http://127.0.0.1:8010",
-      "say": "Hi, my name is Pavan. I built Agent Black Box, a support agent controlled by self-hosted Flagsmith. The model proposes the tool call, but the flag decides whether the gateway can execute it.",
       "audio": "voice/01.wav",
-      "hold": 0.35
+      "say": "Hi, my name is Pawan. I built Agent Black Box. The model proposes the tool call; a flag decides if the gateway runs it.",
+      "hold": 0.3
     },
     {
       "wait": "text=Flagsmith state",
-      "hold": 0.2
+      "hold": 0.15
     },
     {
       "click": "role=button[name='Reset']",
       "zoom": false,
-      "hold": 0.3
+      "hold": 0.25
     },
     {
-      "wait": 0.6
+      "wait": 0.5
     },
     {
       "click": "role=button[name='Refund £49']",
@@ -54,9 +54,9 @@
     {
       "highlight": "text=Sandbox refund issued",
       "zoom": false,
-      "say": "The beta user has write access through the beta-testers segment. This first refund is allowed.",
       "audio": "voice/02.wav",
-      "hold": 0.45
+      "say": "Beta users have write access. First refund, allowed.",
+      "hold": 0.35
     },
     {
       "click": "role=button[name='Refund again']",
@@ -67,9 +67,9 @@
     },
     {
       "zoomTo": "css=.side",
-      "say": "The second refund trips a repeated-write guardrail. The guardrail calls the Flagsmith Admin API and flips write access off for the beta segment. No deploy.",
       "audio": "voice/03.wav",
-      "hold": 0.5
+      "say": "Second refund trips the repeated-write guardrail. It calls the Flagsmith Admin API and flips write access off. No deploy.",
+      "hold": 0.4
     },
     {
       "click": "role=button[name='Refund again']",
@@ -80,9 +80,9 @@
     },
     {
       "zoom": false,
-      "say": "The third refund is denied by the gateway before the sandbox tool runs.",
       "audio": "voice/04.wav",
-      "hold": 0.4,
+      "say": "Third refund: denied by the gateway before the tool runs.",
+      "hold": 0.3,
       "wait": 0.1
     },
     {
@@ -92,21 +92,21 @@
       "wait": 0.2
     },
     {
-      "say": "The Black Box replays the whole chain: the flag evaluation, the policy decisions, the two tool calls, the guardrail trigger, the flag change, and the denial.",
       "audio": "voice/05.wav",
-      "hold": 0.4,
+      "say": "The Black Box replays the chain: flag evaluation, two tool calls, the guardrail trip, the flag change, the denial.",
+      "hold": 0.35,
       "wait": 0.1
     },
     {
       "scroll": "text=Revoked write access",
-      "hold": 0.7
+      "hold": 0.6
     },
     {
       "click": "role=button[name='Free user']",
       "zoom": false
     },
     {
-      "wait": 0.35
+      "wait": 0.3
     },
     {
       "click": "role=button[name='Refund £49']",
@@ -118,15 +118,15 @@
     {
       "highlight": "css=.bubble.agent:last-of-type",
       "zoom": false,
-      "say": "Free users never had write access. The same refund is refused from the start.",
       "audio": "voice/06.wav",
-      "hold": 0.45
+      "say": "Free users never had write access. Same refund, refused from the start.",
+      "hold": 0.35
     },
     {
       "zoomTo": "css=.side",
-      "say": "The flag is the mechanism. Delete Flagsmith, and the revocation disappears.",
       "audio": "voice/07.wav",
-      "hold": 0.8
+      "say": "The flag is the mechanism. Delete Flagsmith, the revocation disappears.",
+      "hold": 0.6
     }
   ]
 }
